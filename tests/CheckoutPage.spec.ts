@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import {test , expect } from '@playwright/test';
 
 test.describe('Checkout', () => {
   test.beforeEach(async ({ page }) => {
