@@ -7,9 +7,9 @@ export const users = {
 export const checkoutInfo = {
     firstName: 'Franco',
     lastName: 'Moreno',
-    postalCode: '7600',
+    zip: '7600',
 };
 
 export const products = {
-    backpack: {name: 'Sauce Labs Backpack'},
+    backpack : 'Sauce Labs Backpack',
 };

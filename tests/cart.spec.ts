@@ -1,28 +1,21 @@
-import {test , expect } from '@playwright/test';
+import { test, expect } from '../fixtures';
+import { products } from '../data/users';
 
-test.describe('Carrito de compras', () => {
-    test.beforeEach(async ({ page }) => {
-        await page.goto('/');
-        await page.getByPlaceholder('Username').fill('standard_user');
-        await page.getByPlaceholder('Password').fill('secret_sauce');
-        await page.getByRole('button', { name: 'Login' }).click();
-        await expect(page).toHaveURL(/inventory/);
-    });
+test.describe('Carrito', () => {
+  test('agregar un producto actualiza el contador y aparece en el carrito', async ({
+    page, loggedInInventory, cartPage,
+  }) => {
+    await loggedInInventory.addToCart(products.backpack);
+    await expect(loggedInInventory.cartBadge).toHaveText('1');
 
-    test('agregar un producto al carrito', async ({ page }) => {
-        const backpack = page.locator('.inventory_item').filter({hasText: "Sauce Labs Backpack"});
-        await backpack.getByRole('button', { name: 'Add to cart' }).click();
-        await expect(page.locator('.shopping_cart_badge')).toHaveText('1');
-        await page.locator('.shopping_cart_link').click();
-        await expect(page).toHaveURL(/cart/);
-        await expect(page.getByText('Sauce Labs Backpack')).toBeVisible();
-     });
-     
-     test('eliminar un producto del carrito', async ({ page }) => {
-        const backpack = page.locator('.inventory_item').filter({hasText: "Sauce Labs Backpack"});
-        await backpack.getByRole('button', { name: 'Add to cart' }).click();
-        await backpack.getByRole('button', { name: 'Remove' }).click();
-        await expect(page.locator('.shopping_cart_badge')).toHaveCount(0);
-     });
-    
+    await loggedInInventory.openCart();
+    await expect(page).toHaveURL(/cart/);
+    await expect(cartPage.items).toContainText(products.backpack);
+  });
+
+  test('quitar un producto vacía el contador', async ({ loggedInInventory }) => {
+    await loggedInInventory.addToCart(products.backpack);
+    await loggedInInventory.removeFromCart(products.backpack);
+    await expect(loggedInInventory.cartBadge).toHaveCount(0);
+  });
 });
