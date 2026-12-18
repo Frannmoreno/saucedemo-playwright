@@ -25,3 +25,19 @@ jobs:
         name: playwright-report
         path: playwright-report/
         retention-days: 30
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Construir la imagen
+        run: docker build -t saucedemo-playwright-tests .
+
+      - name: Correr los tests dentro del contenedor
+        run: docker run --rm --ipc=host -v "${{ github.workspace }}/playwright-report:/app/playwright-report" saucedemo-playwright-tests
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report-docker
+          path: playwright-report/
